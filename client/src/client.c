@@ -15,7 +15,8 @@ int main(void)
 	/* ---------------- LOGGING ---------------- */
 
 	logger = iniciar_logger();
-
+	log_info(logger, "Hola! Soy un log");
+	
 	// Usando el logger creado previamente
 	// Escribi: "Hola! Soy un log"
 
@@ -23,7 +24,8 @@ int main(void)
 	/* ---------------- ARCHIVOS DE CONFIGURACION ---------------- */
 
 	config = iniciar_config();
-
+	valor =  config_get_string_value(config, "CLAVE");
+	log_info(logger, valor);
 	// Usando el config creado previamente, leemos los valores del config y los 
 	// dejamos en las variables 'ip', 'puerto' y 'valor'
 
@@ -47,21 +49,26 @@ int main(void)
 	paquete(conexion);
 
 	terminar_programa(conexion, logger, config);
-
+	log_destroy(logger);
+	config_destroy(config);
 	/*---------------------------------------------------PARTE 5-------------------------------------------------------------*/
 	// Proximamente
 }
 
 t_log* iniciar_logger(void)
 {
-	t_log* nuevo_logger;
+	t_log* nuevo_logger = log_create("tp0.log", "tp0", 1, LOG_LEVEL_INFO);
 
 	return nuevo_logger;
 }
 
 t_config* iniciar_config(void)
 {
-	t_config* nuevo_config;
+	t_config* nuevo_config = config_create("./cliente.config");
+	if(nuevo_config == NULL) {
+		log_error(logger, "¡No se pudo crear el config!");
+		abort();
+	}
 
 	return nuevo_config;
 }
@@ -72,12 +79,16 @@ void leer_consola(t_log* logger)
 
 	// La primera te la dejo de yapa
 	leido = readline("> ");
-
+	while(strcmp(leido, "") != 0) {
+		log_info(logger, leido);
+        free(leido);
+        leido = readline("> ");
+	}
 	// El resto, las vamos leyendo y logueando hasta recibir un string vacío
 
 
 	// ¡No te olvides de liberar las lineas antes de regresar!
-
+	free(leido);
 }
 
 void paquete(int conexion)
